@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin({AbstractContainerScreen.class, InventoryScreen.class})
-abstract class LabelsMixin {
+public abstract class LabelsMixin {
     @Inject(method = "extractLabels", at = @At("HEAD"), cancellable = true)
     private void apricityScreens$labels(CallbackInfo ci) {
         if (ScreenRouter.replacesLabels(this)) ci.cancel();

@@ -4,10 +4,12 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.StringRepresentable;
+import org.jspecify.annotations.NonNull;
 
 import java.util.Locale;
 
-public record ScreenRule(String target, Mode mode, Identifier page, int priority, boolean enabled, boolean fullOverride) {
+public record ScreenRule(String target, Mode mode, Identifier page, int priority, boolean enabled,
+                         boolean fullOverride) {
     public static final Codec<ScreenRule> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.fieldOf("target").forGetter(ScreenRule::target),
             StringRepresentable.fromEnum(Mode::values).fieldOf("mode").forGetter(ScreenRule::mode),
@@ -21,8 +23,8 @@ public record ScreenRule(String target, Mode mode, Identifier page, int priority
         REPLACE, BACKGROUND, DECORATE, OVERLAY;
 
         @Override
-        public String getSerializedName() {
-            return name().toLowerCase(Locale.ROOT);
+        public @NonNull String getSerializedName() {
+            return this.name().toLowerCase(Locale.ROOT);
         }
     }
 }

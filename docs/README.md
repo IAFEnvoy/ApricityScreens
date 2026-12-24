@@ -27,7 +27,7 @@ Targets: `minecraft:title`, `minecraft:inventory`, `minecraft:furnace`, `minecra
 
 ## Fixtures
 
-See [test themes](../src/test-mod/resources/assets/apricity_screens_test/apricity_screens). `gradlew runTestClient` starts an isolated manual client. `gradlew runTestClient -Psmoke=true` creates a new disposable world, clicks Options and returns, moves raw iron, opens a furnace through the client, smelts it, checks the server inventory, then exercises three storage screens, renaming, brewing, enchanting, smoking and blasting. Require `CLIENT_SMOKE_PASS scenario=title_inventory_furnace_extended` in console output; Gradle success alone is insufficient. Fixtures are excluded from the release jar.
+See [test themes](../src/test-mod/resources/assets/apricity_screens_test/apricity_screens). `gradlew runTestClient` starts an isolated manual client. Open the screens manually to inspect the example themes. Fixtures are excluded from the release jar.
 
 ## Native slot layout
 

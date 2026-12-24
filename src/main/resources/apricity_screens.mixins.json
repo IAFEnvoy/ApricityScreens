@@ -6,6 +6,7 @@
     "SlotPositionAccessor",
     "PanelAccessor",
     "RecipeAccessor",
+    "ScreenRenderMixin",
     "LabelsMixin",
     "EnchantOriginMixin"
   ],

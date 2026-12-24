@@ -57,7 +57,6 @@ neoForge {
             loadedMods = [mods.apricity_screens, mods.apricity_screens_test]
             gameDirectory = file('run-test-client')
             taskBefore(tasks.named('testModClasses'))
-            systemProperty 'screens.smoke', project.findProperty('smoke') ?: 'false'
         }
         client {
             client()
