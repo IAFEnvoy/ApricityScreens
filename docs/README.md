@@ -73,4 +73,33 @@ Set `data-slot` and `data-border` on the body, then override either on individua
 
 Press **F8** in a screen to inspect the active rule, screen class, slot indices (yellow) and widget numbers (blue). Hover for coordinates and binding keys. Use `data-action` with a translation key, `edit`, `image` or a zero-based widget number like `#0`. Numbered mappings take precedence. Prefer translation keys where possible: modded widget order can change. Unmapped container widgets follow the panel. Test at multiple GUI scales; F3+T retries rejected themes.
 
-The full container renderer accepts exact supported classes only. Registering an alias does not make a custom menu safe for full replacement. Use decoration for other screens. Startup LoadingOverlay is intentionally out of scope.
+## Third-party screens
+
+Use F8 to identify the concrete screen class and active adapter. A resource pack can target a class without linking against the mod:
+
+```json
+{
+  "target": "com.example.machine.client.MachineScreen",
+  "mode": "replace",
+  "full_override": true,
+  "adapter": "apricity_screens:container",
+  "page": "example:machine"
+}
+```
+
+- `auto` (default) selects an adapter registered for the exact class. An explicit class name or exact `ScreenBindings.target` alias also opts into generic handling if no dedicated adapter exists. A broad `minecraft:container` rule does not implicitly opt unknown screens in.
+- `generic` chooses by screen type. `apricity_screens:screen` requires a non-container; HTML replaces the background and custom screen drawing, while the native renderables and input tree remain. Position widgets with `data-action`. Only the title adapter hides unmapped buttons.
+- `apricity_screens:container` requires `AbstractContainerScreen`. The theme replaces the background but keeps native content extraction, including custom foreground drawing. `data-labels="html"` suppresses the standard label call even for subclass overrides. Anvils keep their cost line. A menu that replaces or reorders slots falls back to native layout.
+- An explicit adapter ID must exist and match the screen type. Otherwise the rule is skipped. A custom hit-test, nonstandard rendering path or dynamic menu may need a dedicated integration; use `decorate` when unsure. LoadingOverlay is not replaced.
+
+Register client adapters on the client thread before opening the screen. Callbacks draw after the HTML and before native contents. Do not retain the screen or frame objects. For example, given a container with a normalized energy getter:
+
+```java
+ScreenBindings.target(Identifier.parse("example:machine"), MachineScreen.class);
+ScreenAdapters.register(Identifier.parse("example:energy"), MachineScreen.class,
+    (screen, graphics, mouseX, mouseY, tick, meters) ->
+        meters.bar("example:energy", screen.getMenu().energyFraction(),
+            screen.getLeftPos() + 12, screen.getTopPos() + 10, 6, 48, true));
+```
+
+A matching `data-meter="example:energy"` element overrides that bar's default rectangle and colors. Meter drawing is container-only. The first registration for a class is selected automatically; additional adapters need an explicit ID. `ScreenBindings.text` supplies extra `data-bind` values.

@@ -9,14 +9,15 @@ import org.jspecify.annotations.NonNull;
 import java.util.Locale;
 
 public record ScreenRule(String target, Mode mode, Identifier page, int priority, boolean enabled,
-                         boolean fullOverride) {
+                         boolean fullOverride, String adapter) {
     public static final Codec<ScreenRule> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.fieldOf("target").forGetter(ScreenRule::target),
             StringRepresentable.fromEnum(Mode::values).fieldOf("mode").forGetter(ScreenRule::mode),
             Identifier.CODEC.fieldOf("page").forGetter(ScreenRule::page),
             Codec.INT.optionalFieldOf("priority", 0).forGetter(ScreenRule::priority),
             Codec.BOOL.optionalFieldOf("enabled", true).forGetter(ScreenRule::enabled),
-            Codec.BOOL.optionalFieldOf("full_override", false).forGetter(ScreenRule::fullOverride)
+            Codec.BOOL.optionalFieldOf("full_override", false).forGetter(ScreenRule::fullOverride),
+            Codec.STRING.optionalFieldOf("adapter", "auto").forGetter(ScreenRule::adapter)
     ).apply(i, ScreenRule::new));
 
     public enum Mode implements StringRepresentable {

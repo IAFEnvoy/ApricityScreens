@@ -68,7 +68,7 @@ public final class ScreenInspector {
         int y = my < 35 ? screen.height - 34 : 0;
         g.fill(0, y, screen.width, y + 34, 0xec091720);
         g.text(font, "F8 | " + screen.getClass().getName(), 3, y + 2, 0xffffffff);
-        g.text(font, ScreenRouter.activeRule().map(Object::toString).orElse("native"), 3, y + 13, 0xff82f1d8);
+        g.text(font, ScreenRouter.activeAdapter().map(id -> id + " | ").orElse("") + ScreenRouter.activeRule().map(Object::toString).orElse("native"), 3, y + 13, 0xff82f1d8);
         g.text(font, detail, 3, y + 24, 0xffffd86f);
     }
 }

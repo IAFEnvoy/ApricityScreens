@@ -62,6 +62,10 @@ public final class ScreenBindings {
         return provider == null ? "" : provider.apply(screen);
     }
 
+    public static boolean exact(String target, Screen screen) {
+        return TYPES.get(target) == screen.getClass() || target.equals(screen.getClass().getName());
+    }
+
     public static boolean matches(String target, Screen screen) {
         if (screen instanceof ContainerScreen chest) {
             ComponentContents content = chest.getTitle().getContents();
@@ -70,7 +74,7 @@ public final class ScreenBindings {
             if (target.equals("minecraft:chest") && barrel) return false;
             if (target.equals("minecraft:storage")) return true;
         }
-        return TYPES.get(target) == screen.getClass() || target.equals(screen.getClass().getName()) || (target.equals("minecraft:container") && screen instanceof AbstractContainerScreen<?>);
+        return exact(target, screen) || (target.equals("minecraft:container") && screen instanceof AbstractContainerScreen<?>);
     }
 
     public static boolean suspended() {

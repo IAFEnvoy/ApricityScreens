@@ -83,6 +83,14 @@ final class SlotLayout implements AutoCloseable {
     }
 
     void apply(AbstractContainerScreen<?> screen) {
+        // A mod may rebuild its menu on a tab switch. Never reuse markers or skins across slot sets.
+        List<Slot> currentSlots = screen.getMenu().slots;
+        if (currentSlots.size() != this.slots.size()) throw new IllegalStateException("Menu slot count changed");
+        for (int i = 0; i < currentSlots.size(); i++) {
+            Slot slot = currentSlots.get(i);
+            if (slot != this.slots.get(i) || slot.index != i)
+                throw new IllegalStateException("Menu slot identity changed at " + i);
+        }
         if (this.markers.isEmpty() && !this.customPanel) return;
         long current = this.document.getVisualVersion();
         if (this.version == current && this.viewport == this.document.getViewportVersion() && this.left == screen.getLeftPos() && this.top == screen.getTopPos())

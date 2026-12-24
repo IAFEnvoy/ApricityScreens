@@ -1,27 +1,21 @@
 package com.iafenvoy.apricityscreens.client;
 
+import com.iafenvoy.apricityscreens.api.ScreenAdapters;
 import com.iafenvoy.apricityscreens.mixin.RecipeAccessor;
 import com.sighs.apricityui.init.Document;
 import com.sighs.apricityui.init.Element;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.screens.inventory.AnvilScreen;
 import net.minecraft.client.gui.screens.inventory.EnchantmentScreen;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.world.inventory.AbstractFurnaceMenu;
-import net.minecraft.world.inventory.BrewingStandMenu;
-import net.minecraft.world.inventory.EnchantmentMenu;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.Slot;
 
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * Active for a single full-replacement page; never constructs a menu or changes its contents.
@@ -80,8 +74,8 @@ final class ContainerLayer implements AutoCloseable {
         Skin defaults = new Skin(0xFF456065, 0).override(doc.body);
         for (Element node : doc.querySelectorAll("[data-meter]")) {
             String key = node.getAttribute("data-meter");
-            if (!Set.of("furnace:progress", "furnace:fuel", "brewing:progress", "brewing:fuel").contains(key))
-                throw new IllegalArgumentException("Unknown meter: " + key);
+            if (Identifier.tryParse(key) == null || this.meters.containsKey(key))
+                throw new IllegalArgumentException("Invalid or duplicate meter: " + key);
             this.meters.put(key, new Meter(node, color(node, "track", 0xFF91AAA4), color(node, "fill", 0xFF187967), "up".equals(node.getAttribute("data-direction"))));
         }
         this.layout = new SlotLayout(doc, screen, defaults);
@@ -105,7 +99,7 @@ final class ContainerLayer implements AutoCloseable {
         else (key.endsWith(":fuel") ? this.fuel : this.progress).draw(g, new Bounds(x, y, w, h), value, up);
     }
 
-    void draw(GuiGraphicsExtractor g, int mx, int my, float tick) {
+    void draw(GuiGraphicsExtractor g, int mx, int my, float tick, ScreenAdapters.Entry<?> adapter) {
         int x = this.screen.getLeftPos(), y = this.screen.getTopPos();
         if (this.panel == null)
             g.fill(x, y, x + this.screen.getImageWidth(), y + this.screen.getImageHeight(), this.panelColor);
@@ -116,31 +110,8 @@ final class ContainerLayer implements AutoCloseable {
             if (skin.border != 0) g.outline(left - 1, top - 1, 18, 18, skin.border);
             g.fill(left, top, left + 16, top + 16, skin.fill);
         }
-        if (this.screen.getMenu() instanceof AbstractFurnaceMenu f) {
-            this.bar(g, "furnace:progress", f.getBurnProgress(), x + 79, y + 41, 24, 3, false);
-            this.bar(g, "furnace:fuel", f.getLitProgress(), x + 61, y + 37, 6, 14, true);
-        } else if (this.screen.getMenu() instanceof BrewingStandMenu b) {
-            this.bar(g, "brewing:progress", b.getBrewingTicks() == 0 ? 0 : 1 - b.getBrewingTicks() / 400f, x + 97, y + 16, 6, 28, true);
-            this.bar(g, "brewing:fuel", b.getFuel() / 20f, x + 60, y + 44, 18, 4, false);
-        } else if (this.screen instanceof AnvilScreen a) {
-            for (GuiEventListener child : a.children())
-                if (child instanceof EditBox e)
-                    g.fill(e.getX() - 2, e.getY() - 2, e.getX() + e.getWidth() + 2, e.getY() + e.getHeight() + 2, 0xff273c43);
-            if ((a.getMenu().getSlot(0).hasItem() || a.getMenu().getSlot(1).hasItem()) && !a.getMenu().getSlot(2).hasItem())
-                g.text(Minecraft.getInstance().font, "×", x + 111, y + 49, 0xffb33623, false);
-        } else if (this.screen instanceof EnchantmentScreen e) {
-            LocalPlayer player = Minecraft.getInstance().player;
-            EnchantmentMenu menu = e.getMenu();
-            for (int i = 0; i < 3; i++) {
-                int left = x + 60, top = y + 14 + 19 * i, cost = menu.costs[i];
-                boolean enabled = cost > 0 && menu.enchantClue[i] != -1 && (player.hasInfiniteMaterials() || (player.experienceLevel >= cost && menu.getGoldCount() > i));
-                boolean hover = mx >= left && mx < left + 108 && my >= top && my < top + 19;
-                g.fill(left, top, left + 108, top + 18, !enabled ? 0xff606772 : hover ? 0xff257c76 : 0xff274757);
-                g.text(Minecraft.getInstance().font, (i + 1) + "  /  " + (cost == 0 ? "-" : cost), left + 6, top + 5, 0xffffffff, false);
-            }
-        }
-        g.nextStratum();
-        this.screen.extractRenderState(g, mx, my, tick);
+        adapter.draw(this.screen, g, mx, my, tick, (key, value, left, top, w, h, up) ->
+                this.bar(g, key, value, left, top, w, h, up));
     }
 
     @Override

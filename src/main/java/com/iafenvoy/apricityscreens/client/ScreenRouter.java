@@ -1,6 +1,7 @@
 package com.iafenvoy.apricityscreens.client;
 
 import com.iafenvoy.apricityscreens.ApricityScreens;
+import com.iafenvoy.apricityscreens.api.ScreenAdapters;
 import com.iafenvoy.apricityscreens.api.ScreenBindings;
 import com.iafenvoy.apricityscreens.mixin.RecipeAccessor;
 import com.iafenvoy.apricityscreens.resource.ScreenRule;
@@ -11,7 +12,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.screens.*;
-import net.minecraft.client.gui.screens.inventory.*;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.neoforged.api.distmarker.Dist;
@@ -28,9 +29,11 @@ import java.util.Set;
 
 @EventBusSubscriber(modid = ApricityScreens.MOD_ID, value = Dist.CLIENT)
 public final class ScreenRouter {
-    private static final Set<Class<?>> SUPPORTED = Set.of(InventoryScreen.class, FurnaceScreen.class,
-            BlastFurnaceScreen.class, SmokerScreen.class, ContainerScreen.class, ShulkerBoxScreen.class,
-            BrewingStandScreen.class, AnvilScreen.class, EnchantmentScreen.class);
+    private static ScreenAdapters.Entry<?> adapter;
+
+    public static Optional<Identifier> activeAdapter() {
+        return Optional.ofNullable(adapter).map(ScreenAdapters.Entry::id);
+    }
 
     public static boolean ownsContainer(Object screen) {
         return screen == owner && page != null && page.layer() != null;
@@ -49,6 +52,7 @@ public final class ScreenRouter {
     private static final Set<Identifier> failed = new HashSet<>();
     private static boolean allowedFull;
     private static Mode effectiveMode;
+    private static Screen pendingResize;
     private static Screen owner;
     private static Theme selected;
     private static ThemePage page;
@@ -68,12 +72,22 @@ public final class ScreenRouter {
         ThemePage previous = page;
         page = null;
         selected = null;
+        adapter = null;
         owner = null;
         if (previous != null) previous.close();
     }
 
+    // GLFW may issue several framebuffer callbacks before the next frame. Restore
+    // native bounds before repositionElements, then measure only the final viewport.
+    public static void beforeResize(Screen screen) {
+        if (screen != Minecraft.getInstance().screen || rules.isEmpty()) return;
+        pendingResize = screen;
+        if (screen == owner) clear();
+    }
+
     @SubscribeEvent
     public static void closing(ScreenEvent.Closing event) {
+        if (pendingResize == event.getScreen()) pendingResize = null;
         if (owner == event.getScreen()) clear();
     }
 
@@ -86,9 +100,10 @@ public final class ScreenRouter {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void initialized(ScreenEvent.Init.Post event) {
         Screen screen = event.getScreen();
+        if (screen == pendingResize) return;
         select(screen);
         if (owner == screen && effectiveMode == Mode.REPLACE && selected != null)
-            prepare(-1, -1, null);
+            prepare(-1, -1, 0, null);
     }
 
     private static void select(Screen screen) {
@@ -117,10 +132,13 @@ public final class ScreenRouter {
                 if (rule.fullOverride() && !allowedFull) continue;
                 if (rule.fullOverride() && rule.mode() != Mode.REPLACE) continue;
                 effectiveMode = rule.mode();
-                if (effectiveMode == Mode.REPLACE && screen.getClass() != TitleScreen.class) {
-                    if (!(screen instanceof AbstractContainerScreen<?>)) continue;
-                    if (!rule.fullOverride()) effectiveMode = Mode.DECORATE;
-                    else if (!SUPPORTED.contains(screen.getClass())) continue;
+                if (effectiveMode == Mode.REPLACE) {
+                    if (!rule.fullOverride() && screen.getClass() != TitleScreen.class) {
+                        effectiveMode = Mode.DECORATE;
+                    } else {
+                        adapter = ScreenAdapters.resolve(rule.adapter(), screen, ScreenBindings.exact(rule.target(), screen));
+                        if (adapter == null) continue;
+                    }
                 }
                 selected = theme;
                 break;
@@ -139,15 +157,16 @@ public final class ScreenRouter {
 
     // LoadingOverlay draws the underlying screen directly, bypassing Render.Pre.
     public static boolean replace(Screen screen, GuiGraphicsExtractor graphics, int x, int y, float tick) {
+        if (screen == pendingResize) pendingResize = null;
         select(screen);
         if (screen != owner || screen != Minecraft.getInstance().screen || effectiveMode != Mode.REPLACE
-                || selected == null || !prepare(x, y, graphics)) return false;
+                || selected == null || !prepare(x, y, tick, graphics)) return false;
         graphics.nextStratum();
-        if (screen instanceof AbstractContainerScreen<?>) {
-            page.layer().draw(graphics, x, y, tick);
-        } else if (!selected.rule().fullOverride()) {
+        if (screen instanceof AbstractContainerScreen<?> container) {
+            container.extractRenderState(graphics, x, y, tick);
+        } else if (!selected.rule().fullOverride() || !ScreenAdapters.isTitle(adapter)) {
             for (Renderable widget : screen.renderables) {
-                if (widget instanceof AbstractWidget control) control.setAlpha(1);
+                if (screen instanceof TitleScreen && widget instanceof AbstractWidget control) control.setAlpha(1);
                 widget.extractRenderState(graphics, x, y, tick);
             }
         }
@@ -172,18 +191,27 @@ public final class ScreenRouter {
 
     private static void draw(ScreenEvent.Render event, Mode mode) {
         if (event.getScreen() == owner && selected != null && effectiveMode == mode)
-            prepare(event.getMouseX(), event.getMouseY(), event.getGuiGraphics());
+            prepare(event.getMouseX(), event.getMouseY(), event.getPartialTick(), event.getGuiGraphics());
     }
 
-    private static boolean prepare(int x, int y, GuiGraphicsExtractor graphics) {
+    private static boolean prepare(int x, int y, float tick, GuiGraphicsExtractor graphics) {
         try {
             if (page == null) page = new ThemePage(selected);
             page.prepare(owner);
             if (selected.rule().fullOverride() && owner instanceof AbstractContainerScreen<?> container)
                 page.layout(container);
             else if (effectiveMode != Mode.OVERLAY)
-                page.widgets(owner, selected.rule().fullOverride() && owner instanceof TitleScreen, x, y);
-            if (graphics != null) page.draw(graphics);
+                page.widgets(owner, selected.rule().fullOverride() && ScreenAdapters.isTitle(adapter), x, y);
+            if (graphics != null) {
+                page.draw(graphics);
+                if (adapter != null) {
+                    graphics.nextStratum();
+                    if (page.layer() != null) page.layer().draw(graphics, x, y, tick, adapter);
+                    else adapter.draw(owner, graphics, x, y, tick, (key, value, left, top, w, h, up) -> {
+                        throw new IllegalStateException("Meters require a container");
+                    });
+                }
+            }
             return true;
         } catch (RuntimeException ex) {
             failed.add(selected.id());

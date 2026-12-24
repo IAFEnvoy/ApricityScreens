@@ -44,6 +44,8 @@ final class ThemePage implements AutoCloseable {
             this.width = screen.width;
             this.height = screen.height;
             this.document.applyViewport(true);
+            // applyViewport marks layout dirty; bounds are read before submitUi.
+            this.document.commitRenderState();
         }
         long now = System.nanoTime();
         if (now - this.nextUpdate >= 0) {
