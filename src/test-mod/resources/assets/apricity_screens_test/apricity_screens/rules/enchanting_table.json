@@ -1,0 +1,6 @@
+{
+  "target": "minecraft:enchanting_table",
+  "mode": "replace",
+  "page": "apricity_screens_test:enchanting_table",
+  "full_override": true
+}

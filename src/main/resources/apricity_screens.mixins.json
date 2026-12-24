@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "package": "com.iafenvoy.apricityscreens.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "SlotPositionAccessor",
+    "PanelAccessor",
+    "RecipeAccessor",
+    "LabelsMixin",
+    "EnchantOriginMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}

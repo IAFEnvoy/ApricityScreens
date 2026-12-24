@@ -1,0 +1,6 @@
+{
+  "target": "minecraft:brewing_stand",
+  "mode": "replace",
+  "page": "apricity_screens_test:brewing_stand",
+  "full_override": true
+}

@@ -1,0 +1,6 @@
+{
+  "target": "minecraft:anvil",
+  "mode": "replace",
+  "page": "apricity_screens_test:anvil",
+  "full_override": true
+}

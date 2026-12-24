@@ -1,0 +1,6 @@
+{
+  "target": "minecraft:blast_furnace",
+  "mode": "replace",
+  "page": "apricity_screens_test:furnace",
+  "full_override": true
+}

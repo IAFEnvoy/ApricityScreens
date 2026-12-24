@@ -1,0 +1,6 @@
+{
+  "target": "minecraft:title",
+  "mode": "replace",
+  "page": "apricity_screens_test:title",
+  "full_override": true
+}

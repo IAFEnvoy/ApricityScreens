@@ -1,0 +1,76 @@
+# Apricity Screens — Theme authoring and testing
+
+Client-side HTML themes for Minecraft 26.1.2 / NeoForge, powered by ApricityUI 1.3.3-fix.1. LGPL-3.0-only. No theme is enabled by the release jar itself.
+
+## Theme rules
+
+Place `assets/example/apricity_screens/rules/home.json` and `assets/example/apricity_screens/pages/home.html` in the same trusted local resource pack. Use F3+T to reload.
+
+```json
+{
+  "target": "minecraft:title",
+  "mode": "replace",
+  "page": "example:home",
+  "priority": 10,
+  "enabled": true,
+  "full_override": true
+}
+```
+
+`full_override` defaults to false. In replace mode, false keeps native title buttons or decorates a native container. True lets HTML position and style title actions, or replaces a supported container panel. Other modes (`background`, `decorate`, `overlay`) keep the native screen; do not combine them with full override. Unsupported full overrides are skipped. Highest priority wins, then pack order, then resource ID. One rule per screen.
+
+`config/apricity_screens-client.toml`: `enabled = false` stops all theming. `allowFullOverride = false` skips full override rules; a lower-priority partial rule can still match. Emergency startup flag: `-Dapricity_screens.disabled=true`.
+
+Use self-contained HTML and inline CSS. This version has no JS bridge. Do not load untrusted themes. Use `data-action="menu.options"` on a sized HTML element to bind an existing native title button by translation key. Full title mode hides unmapped controls; supply all entries you need. Invalid geometry or zero usable bindings restores the native screen. Actions, permission checks, input and return navigation remain native. `data-bind` providers include `screen:title`, `container:slots`, `furnace:progress`. Container `body` attributes `data-panel`, `data-slot`, `data-track`, `data-progress`, `data-fuel` accept `#RRGGBB` or `#AARRGGBB`. Minecraft still handles items, tooltips, input and networking.
+
+Targets: `minecraft:title`, `minecraft:inventory`, `minecraft:furnace`, `minecraft:container`, `minecraft:pause`, `minecraft:level_loading`, exact class names, or aliases registered via ScreenBindings. Startup LoadingOverlay is not a Screen and is not handled by this version.
+
+## Fixtures
+
+See [test themes](../src/test-mod/resources/assets/apricity_screens_test/apricity_screens). `gradlew runTestClient` starts an isolated manual client. `gradlew runTestClient -Psmoke=true` creates a new disposable world, clicks Options and returns, moves raw iron, opens a furnace through the client, smelts it, checks the server inventory, then exercises three storage screens, renaming, brewing, enchanting, smoking and blasting. Require `CLIENT_SMOKE_PASS scenario=title_inventory_furnace_extended` in console output; Gradle success alone is insufficient. Fixtures are excluded from the release jar.
+
+## Native slot layout
+
+For `mode: replace` + `full_override: true` on a supported container, use the following **inside the body** of a `mode=gui` AUI page. Example for the furnace:
+
+```html
+<body data-slot-origin="panel">
+  <slot index="0" style="position:absolute;left:44px;top:17px;width:16px;height:16px"></slot>
+  <slot-grid start="3" count="27" columns="9" pitch-x="18" pitch-y="18"
+             style="position:absolute;left:8px;top:84px;width:16px;height:16px"></slot-grid>
+</body>
+```
+
+Use `body { margin:0 }` and `slot, slot-grid { display:block }`. Marker top-left anchors the first slot. With `data-slot-origin="panel"` coordinates are offsets from the current panel; place markers outside the panel element to avoid double offsets. Otherwise positions are measured from the GUI viewport. Slot pitch is in Minecraft GUI units (default 18), not physical pixels. Item size stays 16. The marker is a layout guide, not a second clickable inventory. Slots use **menu indices**, not player inventory indices. Grids advance left to right, then down. Do not use AUI repeat or give the same slot multiple markers.
+
+| Menu | Special slots | Storage | Hotbar |
+|---|---|---|---|
+| Survival inventory | result 0, crafting 1–4, armor 5–8, offhand 45 | 9–35 | 36–44 |
+| Furnace | input 0, fuel 1, output 2 | 3–29 | 30–38 |
+
+Unmapped slots keep their native coordinates. Avoid recipe buttons, text and progress bars. Mapped slots must fit in the active panel and respect the 18-unit hit area. Invalid or overlapping layouts fall back to the native screen until resource reload. No slot IDs, item contents or server layouts are changed. The example themes move the hotbar above storage. Closing, suspending or disabling the theme restores the original positions.
+
+
+## Container themes
+
+Use `minecraft:` followed by one of these target names for full replacement:
+
+| Target | Native interaction retained |
+| --- | --- |
+| `inventory` | Survival slots and crafting. Opening the recipe book restores the native view until closed. |
+| `furnace`, `smoker`, `blast_furnace` | Input, fuel, output and recipe book |
+| `chest`, `barrel`, `storage` | Shared row-based ContainerScreen; use `storage` for both. A renamed barrel may lack the `container.barrel` translation key and match `chest`. |
+| `shulker_box` | Native insertion rules |
+| `anvil` | Rename field (`data-action="edit"`), cost and result |
+| `brewing_stand` | Bottle, ingredient and fuel slots |
+| `enchanting_table` | Three native choice hit areas at panel offset (60, 14 + 19 × row); reserve 108 × 57 GUI units. |
+
+Example: [working furnace page](../src/test-mod/resources/assets/apricity_screens_test/apricity_screens/pages/furnace.html). A sized `data-container="true"` element defines panel position, dimensions and CSS background. Without it, native bounds and `data-panel` are used. Set `data-labels="html"` on the body to replace basic labels. Place `data-bind="screen:title"` and `data-bind="container:inventory"` inside the panel. Additional fields: `container:slots`, `container:rows`, `anvil:cost`, `brewing:ticks`, `brewing:fuel`, `furnace:progress`. Text bindings refresh at most ten times per second.
+
+Set `data-slot` and `data-border` on the body, then override either on individual slots or grids. A sized element with `data-meter="furnace:progress"`, `furnace:fuel`, `brewing:progress` or `brewing:fuel` positions the corresponding live bar. Use `data-track` and `data-fill` for colors and `data-direction="up"` for vertical fill (default: right).
+
+## Finding native controls
+
+Press **F8** in a screen to inspect the active rule, screen class, slot indices (yellow) and widget numbers (blue). Hover for coordinates and binding keys. Use `data-action` with a translation key, `edit`, `image` or a zero-based widget number like `#0`. Numbered mappings take precedence. Prefer translation keys where possible: modded widget order can change. Unmapped container widgets follow the panel. Test at multiple GUI scales; F3+T retries rejected themes.
+
+The full container renderer accepts exact supported classes only. Registering an alias does not make a custom menu safe for full replacement. Use decoration for other screens. Startup LoadingOverlay is intentionally out of scope.

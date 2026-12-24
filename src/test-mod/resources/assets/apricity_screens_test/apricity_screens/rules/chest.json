@@ -1,0 +1,6 @@
+{
+  "target": "minecraft:chest",
+  "mode": "replace",
+  "page": "apricity_screens_test:chest",
+  "full_override": true
+}

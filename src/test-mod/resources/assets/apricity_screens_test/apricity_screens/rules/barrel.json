@@ -1,0 +1,6 @@
+{
+  "target": "minecraft:barrel",
+  "mode": "replace",
+  "page": "apricity_screens_test:barrel",
+  "full_override": true
+}

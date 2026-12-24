@@ -1,0 +1,6 @@
+{
+  "target": "minecraft:inventory",
+  "mode": "replace",
+  "page": "apricity_screens_test:inventory",
+  "full_override": true
+}

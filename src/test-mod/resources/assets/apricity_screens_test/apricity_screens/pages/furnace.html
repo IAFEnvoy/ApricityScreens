@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html><head><meta name="aui-viewport" content="mode=gui">
+<style>
+body {margin:0; width:100vw; height:100vh; color:#effdf9; font-size:9px;}
+.panel {position:absolute;left:25vw;top:10vh;width:188px;height:181px;background-color:#382f32;}
+.label {position:absolute;left:8px;top:4px;width:168px;height:10px;color:#a3e2d3;}
+slot, slot-grid {display:block;position:absolute;width:16px;height:16px;}
+</style></head>
+<body data-slot-origin="panel" data-labels="html" data-slot="#394f59" data-border="#66828e">
+<div class="panel" data-container="true">
+<div class="label" data-bind="screen:title">Title</div>
+<div class="label" style="top:72px" data-bind="container:inventory">Inventory</div>
+<div data-meter="furnace:progress" data-track="#705449" data-fill="#ffbe69" style="position:absolute;left:74px;top:38px;width:48px;height:7px"></div>
+<div data-meter="furnace:fuel" data-direction="up" data-fill="#f2764f" style="position:absolute;left:63px;top:22px;width:5px;height:40px"></div>
+<div data-bind="furnace:progress" style="position:absolute;left:81px;top:49px;width:37px;height:12px">0%</div>
+</div>
+<slot index="0" style="left:44px;top:17px"></slot>
+<slot index="1" style="left:44px;top:53px"></slot>
+<slot index="2" style="left:132px;top:35px"></slot>
+<slot-grid start="30" count="9" data-slot="#265462" data-border="#73cbb9" columns="9" style="left:8px;top:84px"></slot-grid>
+<slot-grid start="3" count="27" columns="9" style="left:8px;top:106px"></slot-grid>
+</body></html>

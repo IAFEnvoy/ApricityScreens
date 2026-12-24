@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html><head><meta name="aui-viewport" content="mode=gui">
+<style>
+body {margin:0; width:100vw; height:100vh; color:#effdf9; font-size:9px;}
+.panel {position:absolute;left:25vw;top:10vh;width:188px;height:181px;background-color:#21313e;}
+.label {position:absolute;left:8px;top:4px;width:168px;height:10px;color:#a3e2d3;}
+slot, slot-grid {display:block;position:absolute;width:16px;height:16px;}
+</style></head>
+<body data-slot-origin="panel" data-labels="html" data-slot="#394f59" data-border="#66828e">
+<div class="panel" data-container="true">
+<div class="label" data-bind="screen:title">Title</div>
+<div class="label" style="top:72px" data-bind="container:inventory">Inventory</div>
+<div data-action="edit" style="position:absolute;left:49px;top:24px;width:119px;height:12px"></div>
+</div>
+</body></html>

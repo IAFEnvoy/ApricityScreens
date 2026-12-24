@@ -1,0 +1,6 @@
+{
+  "target": "minecraft:shulker_box",
+  "mode": "replace",
+  "page": "apricity_screens_test:shulker_box",
+  "full_override": true
+}
