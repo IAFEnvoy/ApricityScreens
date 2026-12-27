@@ -1,6 +1,11 @@
 # Apricity Screens
 
-Customize Minecraft menus and containers with HTML and CSS resource packs. Client-side only. No theme is bundled.
+Apricity Screens lets resource packs change how Minecraft menus and containers are laid out, not just how they look.
+A theme can move the hotbar above your inventory, turn the furnace arrow into a progress bar, or give a modded machine
+the same look as your vanilla crafting screens.
+
+**Apricity Screens is a client-side framework powered by ApricityUI.** It doesn’t include a theme. Screens without a
+matching resource pack keep their usual appearance.
 
 ## Features
 
@@ -13,4 +18,4 @@ Customize Minecraft menus and containers with HTML and CSS resource packs. Clien
 
 Minecraft handles item transfers and synchronization. Opening the recipe book temporarily restores the native layout.
 
-[Documentation and example packs](https://docs.iafenvoy.com/docs/mod/apricity-screens/) · [中文文档](https://docs.iafenvoy.com/zh/docs/mod/apricity-screens/)
+[Documentation and example packs](https://docs.iafenvoy.com/docs/mod/apricity-screens/)
