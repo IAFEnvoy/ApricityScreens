@@ -18,6 +18,11 @@ public abstract class ScreenRenderMixin {
         return (Screen) (Object) this;
     }
 
+    @Inject(method = "extractPanorama", at = @At("HEAD"), cancellable = true)
+    private void apricityScreens$panorama(GuiGraphicsExtractor graphics, float a, CallbackInfo ci) {
+        if (ScreenRouter.panorama(this.apricityScreens$self(), graphics, a)) ci.cancel();
+    }
+
     @Inject(method = "resize", at = @At("HEAD"))
     private void apricityScreens$beforeResize(int width, int height, CallbackInfo ci) {
         ScreenRouter.beforeResize(this.apricityScreens$self());

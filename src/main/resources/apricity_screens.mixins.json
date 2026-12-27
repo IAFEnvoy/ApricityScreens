@@ -7,6 +7,8 @@
     "PanelAccessor",
     "RecipeAccessor",
     "ScreenRenderMixin",
+    "LoadingFadeMixin",
+    "StartupTextureMixin",
     "LabelsMixin",
     "EnchantOriginMixin"
   ],

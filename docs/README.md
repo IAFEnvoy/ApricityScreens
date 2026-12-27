@@ -17,7 +17,64 @@ Place `assets/example/apricity_screens/rules/home.json` and `assets/example/apri
 }
 ```
 
-`full_override` defaults to false. In replace mode, false keeps native title buttons or decorates a native container. True lets HTML position and style title actions, or replaces a supported container panel. Other modes (`background`, `decorate`, `overlay`) keep the native screen; do not combine them with full override. Unsupported full overrides are skipped. Highest priority wins, then pack order, then resource ID. One rule per screen.
+`full_override` defaults to false. In replace mode, false keeps native title buttons or decorates a native container. True lets HTML position and style title actions, or replaces a supported container panel. Other modes (`background`, `decorate`, `overlay`) keep the native screen; do not combine them with full override. Unsupported full overrides are skipped. Highest priority wins, then pack order, then resource ID. One primary rule per screen. A replacement can additionally opt into a shared panorama.
+
+### Replace the panorama only
+
+Put this rule in `assets/example/apricity_screens/rules/panorama.json`.
+
+```json
+{
+  "target": "*",
+  "mode": "panorama",
+  "page": "example:sky",
+  "priority": -100
+}
+```
+
+Create `assets/example/apricity_screens/pages/sky.html` in the same pack.
+
+```html
+<!DOCTYPE html>
+<html><head><meta name="aui-viewport" content="mode=gui">
+<style>
+body { margin:0; width:100vw; height:100vh; background-color:#126060; }
+.horizon { position:absolute; top:65vh; width:100vw; height:35vh; background-color:#072442; }
+</style></head><body><div class="horizon"></div></body></html>
+```
+
+The wildcard is specific to panorama mode. The page draws only when the active screen calls vanilla `Screen.extractPanorama`. It replaces the cubemap and its overlay. Native logos, blur, menu shading, controls and input remain intact. Use an opaque full-screen page. Widget bindings are ignored. Leave `full_override` off.
+
+Use `minecraft:title` or an exact screen class name to narrow the target. The low priority lets existing screen themes win. To see this on a screen with its own replace rule, disable that rule or raise the panorama priority above it. A screen that draws its own background without calling the vanilla panorama hook will never display this page.
+
+### Share a live background across replacement screens
+
+Keep the low-priority panorama rule above. Create a separate rule file for each foreground, for example `rules/title.json` and `rules/options.json`.
+
+```json
+{
+  "target": "minecraft:title",
+  "mode": "replace",
+  "full_override": true,
+  "shared_panorama": true,
+  "page": "example:home"
+}
+```
+
+```json
+{
+  "target": "net.minecraft.client.gui.screens.options.OptionsScreen",
+  "mode": "replace",
+  "adapter": "generic",
+  "full_override": true,
+  "shared_panorama": true,
+  "page": "example:settings"
+}
+```
+
+Keep both foreground bodies transparent. Put scenery and animations in `sky.html`, title actions in `home.html`, and options decorations or widget anchors in `settings.html`. For example, a sized element with `data-action="gui.done"` positions the native Done button. The background owns no controls.
+
+`shared_panorama` defaults to false and applies only to effective replace mode. The foreground must win the normal priority comparison. The router then selects the highest-ranked matching panorama rule. A missing background falls back to the native screen. AUI paints both documents in one submission without native panorama blur between them. Switching directly between replacements using the same panorama rule preserves the background document. Reloading resources, resizing, or leaving that group can reset it.
 
 `config/apricity_screens-client.toml`: `enabled = false` stops all theming. `allowFullOverride = false` skips full override rules; a lower-priority partial rule can still match. Emergency startup flag: `-Dapricity_screens.disabled=true`.
 
@@ -103,3 +160,7 @@ ScreenAdapters.register(Identifier.parse("example:energy"), MachineScreen.class,
 ```
 
 A matching `data-meter="example:energy"` element overrides that bar's default rectangle and colors. Meter drawing is container-only. The first registration for a class is selected automatically; additional adapters need an explicit ID. `ScreenBindings.text` supplies extra `data-bind` values.
+
+### Startup page handoff
+
+Set `fadeStartupOverlay = true` in `config/apricity_screens-client.toml` to fade a visible AUI startup texture over the next screen during the last half-second of the vanilla loading transition. This option defaults to false. It also applies to resource reloads. Use `<body data-screen-ready="false">` on the title foreground and start button animations under `body[data-screen-ready="true"]`. Keep mist in the startup page so it fades with the progress indicator.

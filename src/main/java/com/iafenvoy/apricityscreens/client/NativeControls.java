@@ -66,6 +66,12 @@ final class NativeControls implements AutoCloseable {
             if (!title || !widget.visible) continue;
             String label = widget.getMessage().getString();
             if (!label.equals(node.getTextContent())) node.setTextContent(label);
+            if (node.hasAttribute("data-native-state")) {
+                String state = !widget.active ? "disabled" : widget.isFocused() || widget.isMouseOver(mx, my) ? "selected" : "normal";
+                if (!state.equals(node.getAttribute("data-native-state"))) node.setAttribute("data-native-state", state);
+                if (widget.active) bound++;
+                continue;
+            }
             String color = !widget.active ? "#889598" : widget.isFocused() || widget.isMouseOver(mx, my) ? "#ffd88c" : "#f2faf6";
             if (!color.equals(node.getInlineStylePropertyValue("color"))) node.setInlineStyleProperty("color", color);
             if (widget.active) bound++;

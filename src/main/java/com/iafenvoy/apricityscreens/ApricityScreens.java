@@ -16,6 +16,8 @@ public class ApricityScreens {
     public static final ModConfigSpec.BooleanValue ENABLED = CONFIG.define("enabled", true);
     public static final ModConfigSpec.BooleanValue ALLOW_FULL = CONFIG.define("allowFullOverride", true);
 
+    public static final ModConfigSpec.BooleanValue FADE_STARTUP = CONFIG.define("fadeStartupOverlay", false);
+
     public ApricityScreens(ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.CLIENT, CONFIG.build());
     }

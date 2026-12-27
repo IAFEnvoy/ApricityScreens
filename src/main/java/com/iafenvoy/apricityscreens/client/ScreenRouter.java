@@ -21,6 +21,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
 
 import java.util.HashSet;
 import java.util.List;
@@ -56,6 +57,20 @@ public final class ScreenRouter {
     private static Screen owner;
     private static Theme selected;
     private static ThemePage page;
+    private static Theme sky;
+    private static ThemePage skyPage;
+
+    private static void releaseSky() {
+        if (skyPage != null) skyPage.close();
+        skyPage = null;
+        sky = null;
+    }
+
+    // Closing precedes the next Init.Post. Keep the document through that handoff only.
+    @SubscribeEvent
+    public static void frame(RenderFrameEvent.Pre event) {
+        if (sky != null && (owner == null || owner != Minecraft.getInstance().screen)) releaseSky();
+    }
 
     @SubscribeEvent
     public static void register(AddClientReloadListenersEvent event) {
@@ -69,6 +84,11 @@ public final class ScreenRouter {
     }
 
     private static void clear() {
+        releaseSky();
+        clearForeground();
+    }
+
+    private static void clearForeground() {
         ThemePage previous = page;
         page = null;
         selected = null;
@@ -88,7 +108,7 @@ public final class ScreenRouter {
     @SubscribeEvent
     public static void closing(ScreenEvent.Closing event) {
         if (pendingResize == event.getScreen()) pendingResize = null;
-        if (owner == event.getScreen()) clear();
+        if (owner == event.getScreen()) clearForeground();
     }
 
     public static Optional<Identifier> activeRule() {
@@ -122,13 +142,14 @@ public final class ScreenRouter {
             allowedFull = ApricityScreens.ALLOW_FULL.get();
         }
         if (owner != screen) {
-            clear();
+            clearForeground();
             owner = screen;
-            if (screen instanceof ConfirmScreen || screen instanceof DisconnectedScreen || screen instanceof AlertScreen)
-                return;
+            boolean protectedScreen = screen instanceof ConfirmScreen || screen instanceof DisconnectedScreen || screen instanceof AlertScreen;
             for (Theme theme : rules) {
                 ScreenRule rule = theme.rule();
-                if (failed.contains(theme.id()) || !ScreenBindings.matches(rule.target(), screen)) continue;
+                boolean panorama = rule.mode() == Mode.PANORAMA;
+                if (failed.contains(theme.id()) || (protectedScreen && !panorama)) continue;
+                if (!(panorama && rule.target().equals("*")) && !ScreenBindings.matches(rule.target(), screen)) continue;
                 if (rule.fullOverride() && !allowedFull) continue;
                 if (rule.fullOverride() && rule.mode() != Mode.REPLACE) continue;
                 effectiveMode = rule.mode();
@@ -137,12 +158,30 @@ public final class ScreenRouter {
                         effectiveMode = Mode.DECORATE;
                     } else {
                         adapter = ScreenAdapters.resolve(rule.adapter(), screen, ScreenBindings.exact(rule.target(), screen));
-                        if (adapter == null) continue;
+                        if (adapter == null || (!rule.fullOverride() && ScreenAdapters.ownsWidgets(adapter) && !ScreenAdapters.isTitle(adapter))) continue;
                     }
                 }
                 selected = theme;
                 break;
             }
+            Theme nextSky = null;
+            if (selected != null && effectiveMode == Mode.REPLACE && selected.rule().sharedPanorama()) {
+                for (Theme candidate : rules) {
+                    ScreenRule rule = candidate.rule();
+                    if (rule.mode() == Mode.PANORAMA && !rule.fullOverride() && !failed.contains(candidate.id())
+                            && (rule.target().equals("*") || ScreenBindings.matches(rule.target(), screen))) {
+                        nextSky = candidate;
+                        break;
+                    }
+                }
+                if (nextSky == null) {
+                    ApricityScreens.LOGGER.warn("No panorama for {}, retaining native screen", selected.id());
+                    clear();
+                    return;
+                }
+            }
+            if (sky != nextSky) releaseSky();
+            sky = nextSky;
         }
     }
 
@@ -164,13 +203,21 @@ public final class ScreenRouter {
         graphics.nextStratum();
         if (screen instanceof AbstractContainerScreen<?> container) {
             container.extractRenderState(graphics, x, y, tick);
-        } else if (!selected.rule().fullOverride() || !ScreenAdapters.isTitle(adapter)) {
+        } else if (!selected.rule().fullOverride() || !ScreenAdapters.ownsWidgets(adapter)) {
             for (Renderable widget : screen.renderables) {
                 if (screen instanceof TitleScreen && widget instanceof AbstractWidget control) control.setAlpha(1);
                 widget.extractRenderState(graphics, x, y, tick);
             }
         }
         graphics.extractDeferredElements(x, y, tick);
+        return true;
+    }
+
+    // Only reached when vanilla actually requests its panorama, including title screen fades.
+    public static boolean panorama(Screen screen, GuiGraphicsExtractor graphics, float tick) {
+        if (screen != Minecraft.getInstance().screen || selected == null || owner != screen
+                || effectiveMode != Mode.PANORAMA || !prepare(-1, -1, tick, graphics)) return false;
+        graphics.nextStratum();
         return true;
     }
 
@@ -196,11 +243,16 @@ public final class ScreenRouter {
 
     private static boolean prepare(int x, int y, float tick, GuiGraphicsExtractor graphics) {
         try {
+            // AUI batches all documents into one PIP. Create the sky first for paint order.
+            if (sky != null) {
+                if (skyPage == null) skyPage = new ThemePage(sky);
+                skyPage.prepare(owner, null);
+            }
             if (page == null) page = new ThemePage(selected);
-            page.prepare(owner);
+            page.prepare(owner, sky == null ? null : skyPage);
             if (selected.rule().fullOverride() && owner instanceof AbstractContainerScreen<?> container)
                 page.layout(container);
-            else if (effectiveMode != Mode.OVERLAY)
+            else if (effectiveMode != Mode.OVERLAY && effectiveMode != Mode.PANORAMA)
                 page.widgets(owner, selected.rule().fullOverride() && ScreenAdapters.isTitle(adapter), x, y);
             if (graphics != null) {
                 page.draw(graphics);
