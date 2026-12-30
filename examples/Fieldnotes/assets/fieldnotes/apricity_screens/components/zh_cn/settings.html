@@ -1,0 +1,19 @@
+<as-template src="fieldnotes:sheet" title="偏好设置">
+<div class="content" data-scroll="sheet">
+<div class="label">收藏此手记</div>
+<div class="row"><div class="tap" data-click='toggle(pref:star)'>切换</div>
+<div class="tap" data-click='popup(confirm)'>清除</div></div>
+<div data-if="pref:star"><div class="note">已在本客户端收藏。</div></div>
+<div data-if="!pref:star"><div class="note">尚未收藏。</div></div>
+<div class="row">
+  <a class="tap" href="screen:minecraft:options">游戏选项</a>
+  <div class="tap" data-click="toggle_layout(session)">详细信息</div>
+</div>
+<div data-layout="session" data-layout-enabled="false">
+  <div class="note" data-bind='{"op":"concat","args":["FPS   ",{"bind":"game:fps"},"    /    ",{"bind":"memory:percent"},"% 堆内存"]}'></div>
+  <div class="tap" data-click="toast(手记就绪)">测试提示</div>
+</div>
+</div>
+<div class="dialog" id="confirm" data-popup="modal" style="display:none"><div class="note">确认取消收藏？</div><div class="row"><div class="tap" data-click='[{"action":"set","value":"pref:star,false"},{"action":"dismiss"}]'>确认</div>
+<div class="tap" data-click='dismiss()'>取消</div></div></div>
+</as-template>

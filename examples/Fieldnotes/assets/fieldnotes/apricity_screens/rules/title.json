@@ -1,0 +1,7 @@
+{
+  "target": "minecraft:title",
+  "mode": "replace",
+  "full_override": true,
+  "shared_panorama": true,
+  "page": "fieldnotes:title"
+}

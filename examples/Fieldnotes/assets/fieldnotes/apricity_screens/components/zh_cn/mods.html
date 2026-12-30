@@ -1,0 +1,14 @@
+<as-template src="fieldnotes:sheet" title="模组列表">
+<div class="content" data-scroll="sheet">
+<div class="label">客户端已加载</div>
+<div class="note" data-bind="game:mods"> </div>
+<as-list bind="game:mod_list" as="mod" size="12" clamp="true" pager="nav" page="{{page|0}}" sort="name">
+  <div class="section">{{mod.name}}  /  {{mod.version}}</div>
+  <div class="label">{{mod.id}}</div>
+  <as-empty>已到末页</as-empty>
+</as-list>
+<div class="row"><div class="tap" data-enabled="{{nav.previous}}" data-click='[{"action":"add","value":"page,-1"},{"action":"refresh"}]'>上一页</div>
+<div class="tap" data-enabled="{{nav.next}}" data-click='[{"action":"add","value":"page,1"},{"action":"refresh"}]'>下一页</div></div>
+</div>
+
+</as-template>

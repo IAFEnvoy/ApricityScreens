@@ -1,0 +1,7 @@
+{
+  "title": "screen.fieldnotes.gallery",
+  "page": "fieldnotes:gallery",
+  "background": "shared",
+  "close_on_escape": true,
+  "pause_game": true
+}

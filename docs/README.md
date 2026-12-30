@@ -2,6 +2,19 @@
 
 Client-side HTML themes for Minecraft 26.1.2 / NeoForge, powered by ApricityUI 1.3.3-fix.1. LGPL-3.0-only. No theme is enabled by the release jar itself.
 
+See the [Java package map](architecture.md) for implementation responsibilities and test entry points.
+
+## Standalone screens in 1.0-beta.4
+
+See the [pack author and Java integration guide](screens.md) for navigation, lifecycle, actions, conditions, dynamic lists, local Markdown and upgrading a beta.3 pack. The [Fieldnotes walkthrough](../examples/README.md) explains the optional, editable example.
+
+See [composition and Markdown](Composition.md) and the [runtime reference](runtime.md) for syntax and limits.
+Run `gradlew build runtimeChecks pageChecks` with Java 25. The two checks run standalone without starting Minecraft.
+Use a fresh directory for `-PcheckScratch` and pass an optional resource pack directory with `-PcheckPack`.
+The API archive contains generated Javadoc. Open its `index.html` locally.
+
+See [visit and screen transitions](navigation.md), [focus and native buttons](input.md) and [conditions, expressions and providers](values.md).
+
 ## Theme rules
 
 Place `assets/example/apricity_screens/rules/home.json` and `assets/example/apricity_screens/pages/home.html` in the same trusted local resource pack. Use F3+T to reload.
@@ -78,7 +91,7 @@ Keep both foreground bodies transparent. Put scenery and animations in `sky.html
 
 `config/apricity_screens-client.toml`: `enabled = false` stops all theming. `allowFullOverride = false` skips full override rules; a lower-priority partial rule can still match. Emergency startup flag: `-Dapricity_screens.disabled=true`.
 
-Use self-contained HTML and inline CSS. This version has no JS bridge. Do not load untrusted themes. Use `data-action="menu.options"` on a sized HTML element to bind an existing native title button by translation key. Full title mode hides unmapped controls; supply all entries you need. Invalid geometry or zero usable bindings restores the native screen. Actions, permission checks, input and return navigation remain native. `data-bind` providers include `screen:title`, `container:slots`, `furnace:progress`. Container `body` attributes `data-panel`, `data-slot`, `data-track`, `data-progress`, `data-fuel` accept `#RRGGBB` or `#AARRGGBB`. Minecraft still handles items, tooltips, input and networking.
+Use inline CSS or include a pack stylesheet with `<as-style src="example:common"/>`. This version has no JS bridge. Do not load untrusted themes. Use `data-action="menu.options"` on a sized HTML element to bind an existing native title button by translation key. Full title mode hides unmapped controls; supply all entries you need. Invalid geometry or zero usable bindings restores the native screen. Actions, permission checks, input and return navigation remain native. `data-bind` providers include `screen:title`, `container:slots`, `furnace:progress`. Container `body` attributes `data-panel`, `data-slot`, `data-track`, `data-progress`, `data-fuel` accept `#RRGGBB` or `#AARRGGBB`. Minecraft still handles items, tooltips, input and networking.
 
 Targets: `minecraft:title`, `minecraft:inventory`, `minecraft:furnace`, `minecraft:container`, `minecraft:pause`, `minecraft:level_loading`, exact class names, or aliases registered via ScreenBindings. Startup LoadingOverlay is not a Screen and is not handled by this version.
 
@@ -122,7 +135,7 @@ Use `minecraft:` followed by one of these target names for full replacement:
 | `brewing_stand` | Bottle, ingredient and fuel slots |
 | `enchanting_table` | Three native choice hit areas at panel offset (60, 14 + 19 × row); reserve 108 × 57 GUI units. |
 
-Example: [working furnace page](../src/test-mod/resources/assets/apricity_screens_test/apricity_screens/pages/furnace.html). A sized `data-container="true"` element defines panel position, dimensions and CSS background. Without it, native bounds and `data-panel` are used. Set `data-labels="html"` on the body to replace basic labels. Place `data-bind="screen:title"` and `data-bind="container:inventory"` inside the panel. Additional fields: `container:slots`, `container:rows`, `anvil:cost`, `brewing:ticks`, `brewing:fuel`, `furnace:progress`. Text bindings refresh at most ten times per second.
+Example: [working furnace page](../src/test-mod/resources/assets/apricity_screens_test/apricity_screens/pages/furnace.html). A sized `data-container="true"` element defines panel position, dimensions and CSS background. Without it, native bounds and `data-panel` are used. Set `data-labels="html"` on the body to replace basic labels. Place `data-bind="screen:title"` and `data-bind="container:inventory"` inside the panel. Additional fields: `container:slots`, `container:rows`, `anvil:cost`, `brewing:ticks`, `brewing:fuel`, `furnace:progress`. Live text bindings refresh at most twenty times per second.
 
 Set `data-slot` and `data-border` on the body, then override either on individual slots or grids. A sized element with `data-meter="furnace:progress"`, `furnace:fuel`, `brewing:progress` or `brewing:fuel` positions the corresponding live bar. Use `data-track` and `data-fill` for colors and `data-direction="up"` for vertical fill (default: right).
 
@@ -164,3 +177,61 @@ A matching `data-meter="example:energy"` element overrides that bar's default re
 ### Startup page handoff
 
 Set `fadeStartupOverlay = true` in `config/apricity_screens-client.toml` to fade a visible AUI startup texture over the next screen during the last half-second of the vanilla loading transition. This option defaults to false. It also applies to resource reloads. Use `<body data-screen-ready="false">` on the title foreground and start button animations under `body[data-screen-ready="true"]`. Keep mist in the startup page so it fades with the progress indicator.
+
+### Client loading progress
+
+`LoadingProgress.reason(screen)` reads the current `LevelLoadingScreen.Reason`. Use `LoadingProgress.level(screen)` to read the reason, `hasProgress()` and `serverProgress()` together. The snapshot works in a full-screen adapter that skips vanilla extraction. Treat `hasProgress() == false` as indeterminate.
+
+Register `LoadingProgress.onResources` once from a client integration. To receive initial startup samples, register from an ApricityUI `@StartupHook` after selecting your startup page. The listener also sees later resource reloads. The sample carries the overlay cycle, integer percentage, vanilla `fadeIn` flag and framebuffer size in physical pixels. Changes are reported at most every 50 ms under steady conditions. The first valid sample, resize and transition to 100% can report immediately. Unchanged values are resent after 250 ms while the overlay renders so a page can recover after navigation. A sample at 100% does not signal reload completion.
+
+For example, RBCCore can register this inside its existing startup hook:
+
+```java
+LoadingProgress.onResources(sample -> {
+    // The caller can prefetch its assets once per sample.cycle().
+    StartupHooks.context().eval("window.rbccResourceProgress?.("
+        + sample.percent() + "," + sample.fadeIn() + ",'"
+        + StartupPage.theme(sample.fadeIn()) + "',"
+        + sample.width() + "," + sample.height() + ")");
+});
+```
+
+Use the emergency startup flag to disable callbacks before the client config loads. When the config is available, `enabled = false` also disables callbacks. Reading world snapshots is always available.
+
+### Scoped native widget styles
+
+Wrap the screen's existing extraction code in `WidgetStyles.draw` on the client thread. The style applies only within that call while the screen is active. The default hooks preserve vanilla visuals. Custom renderers can draw primitives and return `true` to replace a sprite, list background or list separator. The vanilla widget still handles input, label extraction and narration.
+
+```java
+WidgetStyles.draw(screen, new WidgetStyles.Style() {
+    @Override
+    public boolean drawControl(GuiGraphicsExtractor graphics, AbstractWidget widget) {
+        JourneyControls.draw(graphics, widget);
+        return true;
+    }
+
+    @Override
+    public boolean hideTabMenuBackground(TabButton tab) {
+        return true;
+    }
+
+    @Override
+    public int textColor(int argb) {
+        return palette.text(argb);
+    }
+
+    @Override
+    public int styledTextColor(int rgb) {
+        return palette.text(rgb);
+    }
+
+    @Override
+    public boolean textShadow(boolean shadow) {
+        return shadow && !palette.light();
+    }
+}, () -> drawFull(screen, graphics, mouseX, mouseY, tick));
+```
+
+For list styling, use `drawListBackground`, `drawListSeparators` and `selectionColor`. For example, limit these hooks to `WorldSelectionList` to keep other lists unchanged. Text colors apply to all GUI text extracted inside the call. Capture the palette for this draw because per-glyph colors can be evaluated later. Overrides that bypass the corresponding vanilla extraction method need their own integration. `enabled = false`, the emergency startup flag and `ScreenBindings.suspend()` disable scoped styling.
+
+RBCCore can remove `ResourceProgressMixin`, `LoadingReasonAccessor`, `JourneyButtonMixin`, `JourneyFieldMixin`, `JourneyTabMixin`, `JourneyListMixin` and `JourneyTextMixin` from its Mixin config after switching their call sites. Keep the ApricityUI UV compatibility fix if the AUI startup texture still needs it with the fade option off.

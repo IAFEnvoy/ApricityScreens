@@ -14,9 +14,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class LabelsMixin {
     // Intercept virtual dispatch, including overrides that do not call super.
     // AnvilScreen still needs its cost line; suppress only its super call below.
-    @WrapWithCondition(method = "extractContents", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;extractLabels(Lnet/minecraft/client/gui/GuiGraphicsExtractor;II)V"))
-    private boolean apricityScreens$showLabels(AbstractContainerScreen<?> screen, GuiGraphicsExtractor g, int x, int y) {
+    @WrapWithCondition(method = "extractContents", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;extractLabels(Lnet/minecraft/client/gui/GuiGraphicsExtractor;II)V"))
+    private boolean apricityScreens$showLabels(AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics, int xm, int ym) {
         return screen instanceof AnvilScreen || !ScreenRouter.replacesLabels(screen);
     }
 

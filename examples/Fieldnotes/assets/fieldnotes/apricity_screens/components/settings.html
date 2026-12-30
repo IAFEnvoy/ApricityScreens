@@ -1,0 +1,19 @@
+<as-template src="fieldnotes:sheet" title="Preferences">
+<div class="content" data-scroll="sheet">
+<div class="label">Bookmark this journal</div>
+<div class="row"><div class="tap" data-click='toggle(pref:star)'>Toggle</div>
+<div class="tap" data-click='popup(confirm)'>Clear</div></div>
+<div data-if="pref:star"><div class="note">Saved on this client.</div></div>
+<div data-if="!pref:star"><div class="note">No bookmark yet.</div></div>
+<div class="row">
+  <a class="tap" href="screen:minecraft:options">Options</a>
+  <div class="tap" data-click="toggle_layout(session)">Details</div>
+</div>
+<div data-layout="session" data-layout-enabled="false">
+  <div class="note" data-bind='{"op":"concat","args":["FPS   ",{"bind":"game:fps"},"    /    ",{"bind":"memory:percent"},"% heap"]}'></div>
+  <div class="tap" data-click="toast(Journal ready)">Test notification</div>
+</div>
+</div>
+<div class="dialog" id="confirm" data-popup="modal" style="display:none"><div class="note">Remove the bookmark?</div><div class="row"><div class="tap" data-click='[{"action":"set","value":"pref:star,false"},{"action":"dismiss"}]'>Clear</div>
+<div class="tap" data-click='dismiss()'>Cancel</div></div></div>
+</as-template>

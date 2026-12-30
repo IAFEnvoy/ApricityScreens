@@ -1,6 +1,7 @@
 package com.iafenvoy.apricityscreens.client;
 
 import com.iafenvoy.apricityscreens.ApricityScreens;
+import com.iafenvoy.apricityscreens.screen.widget.NativeControls;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -8,6 +9,8 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.inventory.Slot;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -26,6 +29,11 @@ public final class ScreenInspector {
     @SubscribeEvent
     public static void key(ScreenEvent.KeyPressed.Pre event) {
         if (event.getKeyCode() != GLFW.GLFW_KEY_F8 || !available()) return;
+        if (ApricityScreens.DEVELOPER.get() && (event.getKeyEvent().modifiers() & GLFW.GLFW_MOD_CONTROL) != 0) {
+            event.setCanceled(true);
+            ScreenRouter.reloadDevelopment();
+            return;
+        }
         enabled = !enabled;
         event.setCanceled(true);
     }
@@ -65,6 +73,17 @@ public final class ScreenInspector {
                 if (w.isMouseOver(mx, my))
                     detail = "#" + index + " " + NativeControls.key(w) + " " + w.getX() + "," + w.getY() + "  " + w.getWidth() + "x" + w.getHeight();
             }
+        String debug = ScreenRouter.debug(mx, my);
+        if (!debug.isEmpty()) {
+            int line = my < 35 ? 0 : 36;
+            for (String part : debug.split("\\n")) {
+                for (FormattedCharSequence text : font.split(Component.literal(part), Math.max(1, screen.width - 8))) {
+                    g.fill(0, line, screen.width, line + 11, 0xdd091720);
+                    g.text(font, text, 3, line + 1, 0xffd5fff8, false);
+                    line += 11;
+                }
+            }
+        }
         int y = my < 35 ? screen.height - 34 : 0;
         g.fill(0, y, screen.width, y + 34, 0xec091720);
         g.text(font, "F8 | " + screen.getClass().getName(), 3, y + 2, 0xffffffff);

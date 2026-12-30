@@ -10,7 +10,16 @@
     "LoadingFadeMixin",
     "StartupTextureMixin",
     "LabelsMixin",
-    "EnchantOriginMixin"
+    "EnchantOriginMixin",
+    "LevelLoadingAccessor",
+    "ResourceProgressMixin",
+    "ButtonStyleMixin",
+    "FieldStyleMixin",
+    "TabStyleMixin",
+    "ListStyleMixin",
+    "TextStyleMixin",
+    "AudioManagerAccess",
+    "AudioEngineAccess"
   ],
   "injectors": {
     "defaultRequire": 1

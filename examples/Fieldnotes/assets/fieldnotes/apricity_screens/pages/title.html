@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html><head><meta name="aui-viewport" content="mode=gui">
+<as-style src="fieldnotes:paper"/>
+<style>
+.logo { position:absolute; left:8vw; top:18vh; font-size:20px; }
+.edition { position:absolute; left:8vw; top:32vh; font-size:8px; color:#b0d8c4; }
+.tag { position:absolute; left:8vw; bottom:7vh; color:#b0d8c4; font-size:8px; }
+.play { position:absolute; left:61vw; width:32vw; height:9vh; }
+.enter { position:absolute; left:8vw; width:32vw; height:9vh; }
+</style></head>
+<body>
+<div class="logo">Fieldnotes</div>
+<div class="edition">I   /   ALPINE SURVEY</div>
+<div class="tag" data-bind="game:version"> </div>
+<as-component src="fieldnotes:entrance"/>
+<div class="tap play" style="top:22vh" data-native-state="normal" data-action="menu.singleplayer"> </div>
+<div class="tap play" style="top:34vh" data-native-state="normal" data-action="menu.multiplayer"> </div>
+<div class="tap play" style="top:46vh" data-native-state="normal" data-action="fml.menu.mods"> </div>
+<div class="tap play" style="top:58vh" data-native-state="normal" data-action="menu.options"> </div>
+<div class="tap play" style="top:70vh" data-native-state="normal" data-action="menu.quit"> </div>
+</body></html>

@@ -1,0 +1,7 @@
+{
+  "title": "screen.fieldnotes.studio",
+  "page": "fieldnotes:studio",
+  "background": "transparent",
+  "close_on_escape": true,
+  "pause_game": true
+}

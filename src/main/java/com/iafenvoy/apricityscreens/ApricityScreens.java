@@ -17,8 +17,16 @@ public class ApricityScreens {
     public static final ModConfigSpec.BooleanValue ALLOW_FULL = CONFIG.define("allowFullOverride", true);
 
     public static final ModConfigSpec.BooleanValue FADE_STARTUP = CONFIG.define("fadeStartupOverlay", false);
+    public static final ModConfigSpec.BooleanValue REDUCE_MOTION = CONFIG.define("reduceMotion", false);
+    public static final ModConfigSpec.BooleanValue DEVELOPER = CONFIG.define("developerMode", false);
+    private static final ModConfigSpec CONFIG_SPEC = CONFIG.build();
+
+    public static boolean clientExtensionsEnabled() {
+        return !Boolean.getBoolean("apricity_screens.disabled")
+                && (CONFIG_SPEC.isLoaded() ? ENABLED.get() : ENABLED.getDefault());
+    }
 
     public ApricityScreens(ModContainer modContainer) {
-        modContainer.registerConfig(ModConfig.Type.CLIENT, CONFIG.build());
+        modContainer.registerConfig(ModConfig.Type.CLIENT, CONFIG_SPEC);
     }
 }

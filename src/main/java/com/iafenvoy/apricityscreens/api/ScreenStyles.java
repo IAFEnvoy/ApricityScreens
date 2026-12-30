@@ -15,27 +15,43 @@ import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Client integrations opt in to sharing a local palette, never executable HTML or external CSS. */
+/**
+ * Client integrations opt in to sharing a local palette, never executable HTML or external CSS.
+ */
 public final class ScreenStyles {
     private static final Map<Identifier, Supplier<Palette>> PROVIDERS = new HashMap<>();
     private static final Pattern COLOR = Pattern.compile("(--[a-zA-Z0-9_-]+)\\s*:\\s*(#[a-fA-F0-9]{6})\\s*;");
 
-    private ScreenStyles() {}
+    private ScreenStyles() {
+    }
 
+    /**
+     * Validated artwork variant and local CSS variable source.
+     */
     public record Palette(String variant, Identifier stylesheet) {
+        /**
+         * Rejects unsafe or empty variant names.
+         */
         public Palette {
             if (!variant.matches("[a-z0-9_-]+")) throw new IllegalArgumentException("Invalid variant");
         }
     }
 
+    /**
+     * Registers a client palette supplier under a unique resource ID.
+     */
     public static void register(Identifier id, Supplier<Palette> provider) {
         if (PROVIDERS.putIfAbsent(id, provider) != null) throw new IllegalArgumentException("Duplicate palette " + id);
     }
 
+    /**
+     * Applies a registered palette or resolves a local CSS file under apricity_screens/palettes.
+     * Only six-digit custom color declarations are copied into the page.
+     */
     public static String resolve(String html, Identifier id) {
         Supplier<Palette> provider = PROVIDERS.get(id);
-        if (provider == null) return html;
-        Palette palette = provider.get();
+        if (provider == null && (id.getPath().contains("..") || id.getPath().startsWith("/"))) return html;
+        Palette palette = provider == null ? new Palette("default", id.withPath(path -> "apricity_screens/palettes/" + path + ".css")) : provider.get();
         StringBuilder colors = new StringBuilder("body {");
         ResourceManager manager = Minecraft.getInstance().getResourceManager();
         List<Resource> stack = manager.getResourceStack(palette.stylesheet());

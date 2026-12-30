@@ -1,0 +1,7 @@
+{
+  "title": "screen.fieldnotes.music",
+  "page": "fieldnotes:music",
+  "background": "shared",
+  "close_on_escape": true,
+  "pause_game": true
+}

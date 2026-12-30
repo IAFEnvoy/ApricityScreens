@@ -1,0 +1,6 @@
+{
+  "target": "*",
+  "mode": "panorama",
+  "page": "fieldnotes:horizon",
+  "priority": -100
+}

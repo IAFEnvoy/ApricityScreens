@@ -1,4 +1,4 @@
-package com.iafenvoy.apricityscreens.client;
+package com.iafenvoy.apricityscreens.screen.widget;
 
 import com.iafenvoy.apricityscreens.api.ScreenAdapters;
 import com.iafenvoy.apricityscreens.mixin.RecipeAccessor;
@@ -20,7 +20,7 @@ import java.util.Map;
 /**
  * Active for a single full-replacement page; never constructs a menu or changes its contents.
  */
-final class ContainerLayer implements AutoCloseable {
+public final class ContainerLayer implements AutoCloseable {
     private final AbstractContainerScreen<?> screen;
     private final Document document;
     private final Element panel;
@@ -30,7 +30,7 @@ final class ContainerLayer implements AutoCloseable {
     private final Meter fuel, progress;
     private final Map<String, Bounds> meterBounds = new HashMap<>();
     private final Map<String, Meter> meters = new LinkedHashMap<>();
-    final boolean customLabels;
+    private final boolean customLabels;
 
     record Skin(int fill, int border) {
         Skin override(Element node) {
@@ -61,7 +61,7 @@ final class ContainerLayer implements AutoCloseable {
         }
     }
 
-    ContainerLayer(Document doc, AbstractContainerScreen<?> screen) {
+    public ContainerLayer(Document doc, AbstractContainerScreen<?> screen) {
         this.screen = screen;
         this.document = doc;
         this.original = Bounds.panel(screen);
@@ -81,7 +81,14 @@ final class ContainerLayer implements AutoCloseable {
         this.layout = new SlotLayout(doc, screen, defaults);
     }
 
-    void update(NativeControls controls) {
+    /**
+     * Whether the document replaces native inventory labels.
+     */
+    public boolean customLabels() {
+        return this.customLabels;
+    }
+
+    public void update(NativeControls controls) {
         if (this.panel != null) {
             Bounds b = Bounds.read(this.document, this.panel, this.screen);
             if (this.screen instanceof EnchantmentScreen && (b.width() < 168 || b.height() < 71))
@@ -99,7 +106,7 @@ final class ContainerLayer implements AutoCloseable {
         else (key.endsWith(":fuel") ? this.fuel : this.progress).draw(g, new Bounds(x, y, w, h), value, up);
     }
 
-    void draw(GuiGraphicsExtractor g, int mx, int my, float tick, ScreenAdapters.Entry<?> adapter) {
+    public void draw(GuiGraphicsExtractor g, int mx, int my, float tick, ScreenAdapters.Entry<?> adapter) {
         int x = this.screen.getLeftPos(), y = this.screen.getTopPos();
         if (this.panel == null)
             g.fill(x, y, x + this.screen.getImageWidth(), y + this.screen.getImageHeight(), this.panelColor);

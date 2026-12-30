@@ -1,0 +1,19 @@
+<div class="content people" data-scroll="members" data-auto-scroll="9" data-loop="true" data-pause-hover="true">
+  <div style="height:14px"></div>
+  <as-list src="fieldnotes:contributors" path="groups" as="group">
+    <div class="section">{{group.name}}</div>
+    <div class="row">
+      <as-list path="group.members" as="person">
+        <div class="card">
+          <img class="flower" src="{{person.avatar}}">
+          <div class="name">{{person.name}}</div>
+          <div class="role">{{person.role}}</div>
+          <div class="bio">{{person.description}}</div>
+          <as-if path="person.website">
+            <div class="tap link" data-click="open_url({{person.website}})">↗</div>
+          </as-if>
+        </div>
+      </as-list>
+    </div>
+  </as-list>
+</div>

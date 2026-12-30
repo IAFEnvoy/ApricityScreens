@@ -1,0 +1,12 @@
+<as-template src="fieldnotes:sheet" title="Field readings">
+<div class="content" data-scroll="sheet">
+<div class="label">FPS</div>
+<div class="note" data-bind="game:fps"> </div>
+<div class="label">GUI scale</div>
+<div class="note" data-bind="game:scale"> </div>
+<div data-if="world:exists"><div class="label">Position</div><div class="note" data-bind="player:position"> </div><div class="label">Biome</div><div class="note" data-bind="player:biome"> </div></div>
+<div data-if="!world:exists"><div class="note">Enter a world to see location data.</div></div>
+<div class="row"><div class="tap" data-click='open_screen(fieldnotes:mods)'>Mod index</div></div>
+</div>
+
+</as-template>

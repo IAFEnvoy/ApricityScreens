@@ -1,0 +1,94 @@
+{
+  "groups": [
+    {
+      "name": "01   /   工程开发",
+      "members": [
+        {
+          "name": "Rowan",
+          "role": "界面",
+          "description": "规划页面间的路线。",
+          "avatar": "/fieldnotes/rowan.png",
+          "website": "https://example.org/rowan"
+        },
+        {
+          "name": "Moss",
+          "role": "工具",
+          "description": "制作第一台野外记录仪。",
+          "avatar": "/fieldnotes/moss.png"
+        },
+        {
+          "name": "Reed",
+          "role": "原型",
+          "description": "设计口袋索引原型。",
+          "avatar": "/fieldnotes/reed.png"
+        },
+        {
+          "name": "Fern",
+          "role": "交互",
+          "description": "调试焦点与翻页。",
+          "avatar": "/fieldnotes/fern.png"
+        }
+      ]
+    },
+    {
+      "name": "02   /   艺术设计",
+      "members": [
+        {
+          "name": "Cedar",
+          "role": "插画",
+          "description": "描绘暮色中的山峦。",
+          "avatar": "/fieldnotes/cedar.png",
+          "website": "https://example.org/cedar"
+        },
+        {
+          "name": "Iris",
+          "role": "配色",
+          "description": "从地衣提取颜料。",
+          "avatar": "/fieldnotes/iris.png"
+        },
+        {
+          "name": "Juniper",
+          "role": "字体",
+          "description": "排印林间路标。",
+          "avatar": "/fieldnotes/juniper.png"
+        },
+        {
+          "name": "Linden",
+          "role": "声音",
+          "description": "记录叶下雨声。",
+          "avatar": "/fieldnotes/linden.png"
+        }
+      ]
+    },
+    {
+      "name": "03   /   实地考察",
+      "members": [
+        {
+          "name": "Birch",
+          "role": "编辑",
+          "description": "精简山路指南。",
+          "avatar": "/fieldnotes/birch.png",
+          "website": "https://example.org/birch"
+        },
+        {
+          "name": "Sage",
+          "role": "翻译",
+          "description": "为植物标注双语名称。",
+          "avatar": "/fieldnotes/sage.png"
+        },
+        {
+          "name": "Ash",
+          "role": "测试",
+          "description": "检查小屏地图。",
+          "avatar": "/fieldnotes/ash.png"
+        },
+        {
+          "name": "Maple",
+          "role": "无障碍",
+          "description": "测试日落后的对比度。",
+          "avatar": "/fieldnotes/maple.png"
+        }
+      ]
+    }
+  ]
+}

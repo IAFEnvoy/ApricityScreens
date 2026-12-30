@@ -1,0 +1,12 @@
+<as-template src="fieldnotes:sheet" title="实时信息">
+<div class="content" data-scroll="sheet">
+<div class="label">FPS</div>
+<div class="note" data-bind="game:fps"> </div>
+<div class="label">界面缩放</div>
+<div class="note" data-bind="game:scale"> </div>
+<div data-if="world:exists"><div class="label">位置</div><div class="note" data-bind="player:position"> </div><div class="label">群系</div><div class="note" data-bind="player:biome"> </div></div>
+<div data-if="!world:exists"><div class="note">进入世界后查看位置数据。</div></div>
+<div class="row"><div class="tap" data-click='open_screen(fieldnotes:mods)'>模组列表</div></div>
+</div>
+
+</as-template>

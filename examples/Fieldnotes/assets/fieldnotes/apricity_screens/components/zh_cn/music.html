@@ -1,0 +1,14 @@
+<as-template src="fieldnotes:sheet" title="播放器">
+<div class="content" data-scroll="sheet">
+<div class="label">原版声音事件</div>
+<div class="note" data-bind="music:track"> </div>
+<div class="note" data-bind="music:state"> </div>
+<div class="row"><div class="tap primary" data-click='{"action":"music","value":"minecraft:music.menu,minecraft:music.creative","volume":0.6,"loop":true,"fade_ms":850}'>播放</div>
+<div class="tap" data-click='pause()'>暂停</div>
+<div class="tap" data-click='resume()'>继续</div></div>
+<div class="row"><div class="tap" data-click='previous()'>上一首</div>
+<div class="tap" data-click='next()'>下一首</div>
+<div class="tap" data-click='stop_music()'>停止</div></div>
+</div>
+
+</as-template>

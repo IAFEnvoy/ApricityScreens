@@ -1,0 +1,94 @@
+{
+  "groups": [
+    {
+      "name": "01   /   Engineering",
+      "members": [
+        {
+          "name": "Rowan",
+          "role": "Interfaces",
+          "description": "Mapped the paths between pages.",
+          "avatar": "/fieldnotes/rowan.png",
+          "website": "https://example.org/rowan"
+        },
+        {
+          "name": "Moss",
+          "role": "Tools",
+          "description": "Built the first field recorder.",
+          "avatar": "/fieldnotes/moss.png"
+        },
+        {
+          "name": "Reed",
+          "role": "Prototyping",
+          "description": "Sketched the pocket index.",
+          "avatar": "/fieldnotes/reed.png"
+        },
+        {
+          "name": "Fern",
+          "role": "Interaction",
+          "description": "Tuned focus and page turns.",
+          "avatar": "/fieldnotes/fern.png"
+        }
+      ]
+    },
+    {
+      "name": "02   /   Art direction",
+      "members": [
+        {
+          "name": "Cedar",
+          "role": "Illustration",
+          "description": "Drew the ridges at dusk.",
+          "avatar": "/fieldnotes/cedar.png",
+          "website": "https://example.org/cedar"
+        },
+        {
+          "name": "Iris",
+          "role": "Colour",
+          "description": "Sampled pigments from lichen.",
+          "avatar": "/fieldnotes/iris.png"
+        },
+        {
+          "name": "Juniper",
+          "role": "Typography",
+          "description": "Set the printed trail markers.",
+          "avatar": "/fieldnotes/juniper.png"
+        },
+        {
+          "name": "Linden",
+          "role": "Sound",
+          "description": "Recorded rain under leaves.",
+          "avatar": "/fieldnotes/linden.png"
+        }
+      ]
+    },
+    {
+      "name": "03   /   Field team",
+      "members": [
+        {
+          "name": "Birch",
+          "role": "Editing",
+          "description": "Trimmed the trail guide.",
+          "avatar": "/fieldnotes/birch.png",
+          "website": "https://example.org/birch"
+        },
+        {
+          "name": "Sage",
+          "role": "Translation",
+          "description": "Named the plants in two languages.",
+          "avatar": "/fieldnotes/sage.png"
+        },
+        {
+          "name": "Ash",
+          "role": "Testing",
+          "description": "Checked maps on small screens.",
+          "avatar": "/fieldnotes/ash.png"
+        },
+        {
+          "name": "Maple",
+          "role": "Accessibility",
+          "description": "Tested contrast after sunset.",
+          "avatar": "/fieldnotes/maple.png"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+<as-template src="fieldnotes:sheet" title="Listening room">
+<div class="content" data-scroll="sheet">
+<div class="label">Vanilla sound events</div>
+<div class="note" data-bind="music:track"> </div>
+<div class="note" data-bind="music:state"> </div>
+<div class="row"><div class="tap primary" data-click='{"action":"music","value":"minecraft:music.menu,minecraft:music.creative","volume":0.6,"loop":true,"fade_ms":850}'>Play</div>
+<div class="tap" data-click='pause()'>Pause</div>
+<div class="tap" data-click='resume()'>Resume</div></div>
+<div class="row"><div class="tap" data-click='previous()'>Previous</div>
+<div class="tap" data-click='next()'>Next</div>
+<div class="tap" data-click='stop_music()'>Stop</div></div>
+</div>
+
+</as-template>

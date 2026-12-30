@@ -1,4 +1,4 @@
-package com.iafenvoy.apricityscreens.client;
+package com.iafenvoy.apricityscreens.screen.widget;
 
 import com.iafenvoy.apricityscreens.mixin.SlotPositionAccessor;
 import com.sighs.apricityui.init.Document;

@@ -1,5 +1,6 @@
-package com.iafenvoy.apricityscreens.api;
+package com.iafenvoy.apricityscreens.registry.adapter;
 
+import com.iafenvoy.apricityscreens.api.ScreenAdapters;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
@@ -11,8 +12,14 @@ import net.minecraft.world.inventory.AbstractFurnaceMenu;
 import net.minecraft.world.inventory.BrewingStandMenu;
 import net.minecraft.world.inventory.EnchantmentMenu;
 
-final class VanillaAdapters {
-    static void register() {
+public final class VanillaAdapters {
+    private VanillaAdapters() {
+    }
+
+    /**
+     * Registers built-in menu renderers with the adapter registry.
+     */
+    public static void register() {
         ScreenAdapters.register(Identifier.withDefaultNamespace("furnace"), FurnaceScreen.class, VanillaAdapters::furnace);
         ScreenAdapters.register(Identifier.withDefaultNamespace("smoker"), SmokerScreen.class, VanillaAdapters::furnace);
         ScreenAdapters.register(Identifier.withDefaultNamespace("blast_furnace"), BlastFurnaceScreen.class, VanillaAdapters::furnace);

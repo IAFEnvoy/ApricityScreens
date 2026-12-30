@@ -1,6 +1,7 @@
 package com.iafenvoy.apricityscreens.api;
 
 import com.iafenvoy.apricityscreens.ApricityScreens;
+import com.iafenvoy.apricityscreens.registry.adapter.VanillaAdapters;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -54,19 +55,28 @@ public final class ScreenAdapters {
         DEFAULTS.putIfAbsent(type, entry);
     }
 
-    /** Explicitly selected full-page renderers own the widget pass. Never auto-select them. */
+    /**
+     * Explicitly selected full-page renderers own the widget pass. Never auto-select them.
+     */
     public static <T extends Screen> void registerFull(Identifier id, Class<T> type, Predicate<T> accepts, Renderer<T> renderer) {
         Objects.requireNonNull(accepts);
         Entry<T> entry = new Entry<>(Objects.requireNonNull(id), Objects.requireNonNull(type), Objects.requireNonNull(renderer));
-        if (AbstractContainerScreen.class.isAssignableFrom(type)) throw new IllegalArgumentException("Use a container adapter");
+        if (AbstractContainerScreen.class.isAssignableFrom(type))
+            throw new IllegalArgumentException("Use a container adapter");
         if (ENTRIES.putIfAbsent(id, entry) != null) throw new IllegalArgumentException("Duplicate adapter " + id);
         FULL.put(id, screen -> accepts.test(type.cast(screen)));
     }
 
+    /**
+     * Returns whether the renderer takes responsibility for drawing widgets.
+     */
     public static boolean ownsWidgets(Entry<?> adapter) {
         return adapter != null && (adapter == TITLE || FULL.containsKey(adapter.id()));
     }
 
+    /**
+     * Finds a compatible adapter or returns null to retain the native screen.
+     */
     public static @Nullable Entry<?> resolve(String name, Screen screen, boolean exactTarget) {
         boolean container = screen instanceof AbstractContainerScreen<?>;
         Entry<?> generic = container ? CONTAINER : SCREEN;
@@ -79,15 +89,27 @@ public final class ScreenAdapters {
         return container == AbstractContainerScreen.class.isAssignableFrom(entry.type()) ? entry : null;
     }
 
+    /**
+     * Tests whether this is the built-in title adapter.
+     */
     public static boolean isTitle(Entry<?> adapter) {
         return adapter == TITLE;
     }
 
+    /**
+     * Draws a typed screen after page layout, using GUI coordinates.
+     */
     @FunctionalInterface
     public interface Renderer<T extends Screen> {
+        /**
+         * Extracts the current frame without taking ownership of the screen.
+         */
         void draw(T screen, GuiGraphicsExtractor graphics, int mouseX, int mouseY, float tick, Meters meters);
     }
 
+    /**
+     * Draws container progress using the named theme meter or fallback bounds.
+     */
     @FunctionalInterface
     public interface Meters {
         /**
@@ -96,7 +118,13 @@ public final class ScreenAdapters {
         void bar(String key, float fraction, int x, int y, int width, int height, boolean up);
     }
 
+    /**
+     * Immutable mapping from a pack-facing ID to a typed renderer.
+     */
     public record Entry<T extends Screen>(Identifier id, Class<T> type, Renderer<T> renderer) {
+        /**
+         * Checks the screen type before invoking the registered renderer.
+         */
         public void draw(Screen screen, GuiGraphicsExtractor graphics, int x, int y, float tick, Meters meters) {
             this.renderer.draw(this.type.cast(screen), graphics, x, y, tick, meters);
         }

@@ -139,3 +139,56 @@ idea {
         downloadJavadoc = true
     }
 }
+
+tasks.named('javadoc', Javadoc) {
+    include 'com/iafenvoy/apricityscreens/api/**'
+    classpath += sourceSets.main.output
+    options.encoding = 'UTF-8'
+    options.addBooleanOption('Xdoclint:all,-missing', true)
+}
+
+tasks.register('apiDocs', Zip) {
+    from tasks.named('javadoc')
+    archiveClassifier = 'api'
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+}
+
+tasks.register('sourceArchive', Zip) {
+    from(projectDir) {
+        include 'src/**', 'gradle/**', 'docs/**', 'examples/**', '*.gradle', 'gradle.properties',
+                'gradlew', 'gradlew.bat', 'LICENSE', 'COPYING', '*.md', 'logo.webp',
+                '.gitignore', '.gitattributes', '.github/**'
+        exclude '**/.cache/**'
+    }
+    archiveClassifier = 'source'
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+}
+
+tasks.register('fieldnotesPack', Zip) {
+    from 'examples/Fieldnotes'
+    archiveBaseName = 'Fieldnotes'
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+}
+
+tasks.register('runtimeChecks', JavaExec) {
+    dependsOn tasks.named('testModClasses')
+    workingDir = file(providers.gradleProperty('checkWork').getOrElse(layout.buildDirectory.get().asFile.path))
+    classpath = fixtures.runtimeClasspath
+    mainClass = 'com.iafenvoy.apricityscreens.client.RuntimeCheck'
+}
+
+tasks.register('pageChecks', JavaExec) {
+    dependsOn tasks.named('testModClasses')
+    workingDir = file(providers.gradleProperty('checkWork').getOrElse(layout.buildDirectory.get().asFile.path))
+    classpath = fixtures.runtimeClasspath
+    mainClass = 'test.PageCompilerChecks'
+    def scratch = providers.gradleProperty('checkScratch')
+    def extra = providers.gradleProperty('checkPack')
+    args scratch.getOrElse(layout.buildDirectory.dir('page-checks-' + UUID.randomUUID()).get().asFile.path),
+            file('examples/Fieldnotes').absolutePath, file('src/test-mod/resources').absolutePath
+    if (extra.present) args extra.get()
+}
+
+tasks.named('assemble') {
+    dependsOn 'apiDocs', 'sourceArchive'
+}

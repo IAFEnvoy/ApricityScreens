@@ -6,13 +6,16 @@ import net.minecraft.client.gui.screens.LoadingOverlay;
 
 import java.lang.ref.WeakReference;
 
-/** Associates the vanilla closing alpha with the AUI texture submitted later in the same frame. */
+/**
+ * Associates the vanilla closing alpha with the AUI texture submitted later in the same frame.
+ */
 public final class StartupFade {
     private static WeakReference<LoadingOverlay> lastDraw = new WeakReference<>(null);
     private static WeakReference<GuiGraphicsExtractor> frame = new WeakReference<>(null);
     private static int alpha;
 
-    private StartupFade() {}
+    private StartupFade() {
+    }
 
     public static boolean begin(LoadingOverlay overlay, GuiGraphicsExtractor graphics, int opacity) {
         if (lastDraw.get() != overlay || !ApricityScreens.FADE_STARTUP.get() || !ApricityScreens.ENABLED.get())
